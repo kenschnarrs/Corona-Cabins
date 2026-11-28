@@ -1,3 +1,4 @@
+import { MAX_STAY_NIGHTS } from "../lib/booking";
 import React, { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
 import { signIn, useSession } from "next-auth/react";
@@ -109,7 +110,7 @@ export default function BookingFlow({ cabins }: Props) {
           </fieldset>
           <fieldset><legend className="mb-3 font-sans text-xs font-extrabold uppercase tracking-[.14em]">2. {b.chooseDates}</legend>
             <AvailabilityCalendar cabinIds={cabins.map((c) => c.id)} selectedIds={selected} startDate={startDate} endDate={endDate} onChange={(start, end) => { setStartDate(start); setEndDate(end); editRequest(); }} />
-            <div className="mt-4 grid gap-4 sm:grid-cols-2"><label className="font-sans text-sm font-bold">{b.arrival}<input required min={tomorrow} type="date" value={startDate} onChange={(e) => { setStartDate(e.target.value); editRequest(); }} className="mt-2 block w-full border border-cardborder bg-white p-3 font-normal"/></label><label className="font-sans text-sm font-bold">{b.departure}<input required min={startDate ? addDays(startDate, 1) : addDays(tomorrow, 1)} type="date" value={endDate} onChange={(e) => { setEndDate(e.target.value); editRequest(); }} className="mt-2 block w-full border border-cardborder bg-white p-3 font-normal"/></label></div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2"><label className="font-sans text-sm font-bold">{b.arrival}<input required min={tomorrow} type="date" value={startDate} onChange={(e) => { setStartDate(e.target.value); editRequest(); }} className="mt-2 block w-full border border-cardborder bg-white p-3 font-normal"/></label><label className="font-sans text-sm font-bold">{b.departure}<input required min={startDate ? addDays(startDate, 1) : addDays(tomorrow, 1)} max={startDate ? addDays(startDate, MAX_STAY_NIGHTS) : undefined} type="date" value={endDate} onChange={(e) => { setEndDate(e.target.value); editRequest(); }} className="mt-2 block w-full border border-cardborder bg-white p-3 font-normal"/></label></div>
             <p className="font-sans text-xs leading-relaxed text-muted">{b.timesAndBuffer}</p>
           </fieldset>
           <button type="button" disabled={!selected.length || !startDate || !endDate || status === "checking"} onClick={checkAvailability} className="bg-terra px-6 py-4 font-sans text-xs font-extrabold uppercase tracking-[.13em] text-white disabled:opacity-40">{status === "checking" ? b.checking : b.check}</button>

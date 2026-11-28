@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { Prisma } from "@prisma/client";
 import prisma from "../../../lib/prisma";
-import { findBookingConflicts, parseStayDates, StayDateError } from "../../../lib/booking";
+import { findBookingConflicts, MAX_PENDING_REQUESTS_PER_GUEST, parseStayDates, StayDateError } from "../../../lib/booking";
 import { requireCustomer } from "../../../lib/customer-api";
 import { sendBookingReceivedEmails } from "../../../lib/email";
 
@@ -29,7 +29,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const { startDate, endDate } = parseStayDates(req.body.startDate, req.body.endDate);
     const result = await prisma.$transaction(async (tx) => {
       const cabins = await tx.cabin.findMany({ where: { id: { in: cabinIds } }, select: { id: true, name: true } });
-      if (cabins.length !== cabinIds.length) return { kind: "error" as const, error: "One or more selected cabins no longer exist.", code: "CABINS_NOT_FOUND" as const };
+      if (cabins.length !== cabinIds.length) return { kind: "error" as const, status: 400, error: "One or more selected cabins no longer exist.", code: "CABINS_NOT_FOUND" as const };
+      const openRequests = await tx.inquiry.count({ where: { customer_email: { equals: customerEmail, mode: "insensitive" }, status: "PENDING" } });
+      if (openRequests >= MAX_PENDING_REQUESTS_PER_GUEST) return { kind: "error" as const, status: 409, error: "You already have a request waiting for confirmation. Wait for an answer or cancel it before sending another.", code: "PENDING_REQUEST_EXISTS" as const };
       const conflicts = await findBookingConflicts(tx as typeof prisma, cabinIds, startDate, endDate);
       if (conflicts.length) return { kind: "conflict" as const, conflicts };
       const customer = await tx.user.upsert({ where: { email: customerEmail }, update: { name: customerName }, create: { email: customerEmail, name: customerName } });
@@ -48,7 +50,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return { kind: "created" as const, id: inquiry.id, requestNumber: inquiry.request_number, cabinNames: cabins.map((cabin) => cabin.name) };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     if (result.kind === "conflict") return res.status(409).json({ error: "The requested stay is no longer available.", code: "STAY_UNAVAILABLE", conflicts: result.conflicts });
-    if (result.kind === "error") return res.status(400).json({ error: result.error, code: result.code });
+    if (result.kind === "error") return res.status(result.status).json({ error: result.error, code: result.code });
     await sendBookingReceivedEmails({
       inquiryId: result.id,
       customerName,

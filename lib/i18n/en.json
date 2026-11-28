@@ -126,6 +126,8 @@
     "DEPARTURE_NOT_AFTER_ARRIVAL": "Departure must be after arrival.",
     "ARRIVAL_NOT_FUTURE": "Arrival must be tomorrow or later; same-day check-in is not available.",
     "DATES_TOO_FAR": "Dates must be within the next two years.",
+    "STAY_TOO_LONG": "Stays are limited to 14 nights. Choose a shorter stay.",
+    "PENDING_REQUEST_EXISTS": "You already have a request waiting for confirmation. Wait for an answer or cancel it before sending another.",
     "NO_CABINS": "Choose at least one cabin.",
     "CABINS_NOT_FOUND": "One or more selected cabins no longer exist.",
     "INVALID_GUEST_DETAILS": "Enter your name, a valid email, and a phone number.",
@@ -331,6 +333,7 @@
     "hintAll": "Showing days when every cabin is booked. Choose a cabin to see its dates.",
     "hintSelected": "Showing days when any of your chosen cabins is booked.",
     "pickDeparture": "Now pick your departure day.",
+    "rangeTooLong": "Stays are limited to 14 nights. Please pick a shorter stay.",
     "rangeBlocked": "Those dates include a booked day. Please pick different dates.",
     "loading": "Loading availability...",
     "loadError": "We could not load the calendar. You can still pick dates below and check availability."
