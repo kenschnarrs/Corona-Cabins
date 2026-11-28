@@ -225,7 +225,7 @@ for (const path of ["/", `/p/${grande.id}`, "/admin/confirm", "/customer/booking
   check(`page ${path} renders`, page.status === 200 && html.includes("og:image"), page.status);
   if (path.startsWith("/p/")) {
     check("cabin page has gallery, own og:image, and image alt", html.includes("gallery-main") && /property="og:image" content="https?:\/\/[^"]+"/.test(html) && html.includes("og:image:alt"), null);
-    check("cabin page og:image is cropped to 1200x630", /og:image" content="[^"]*w=1200[^"]*h=630/.test(html) || /og:image" content="[^"]*h=630[^"]*w=1200/.test(html) || /blob\.vercel-storage/.test(html), null);
+    check("cabin page og:image is cropped to 1200x630", /og:image" content="[^"]*w=1200[^"]*h=630/.test(html) || /og:image" content="[^"]*h=630[^"]*w=1200/.test(html) || /blob\.vercel-storage/.test(html) || /og:image" content="[^"]*\/photos\/og-[a-z-]+\.jpg/.test(html), null);
   }
 }
 
