@@ -9,6 +9,7 @@ assert.match(schema, /enum BookingStatus/);
 assert.match(schema, /@@index\(\[cabinId, startDate, endDate\]\)/);
 assert.match(booking, /CLEANING_BUFFER_HOURS = 8/);
 assert.match(booking, /PENDING", "SCHEDULED", "ACTIVE/);
+assert.match(api, /PENDING_REQUEST_EXISTS/, "one pending request per guest is enforced server-side");
 assert.match(api, /Serializable/);
 assert.match(api, /status\(409\)/);
 assert.match(ui, /conflicts\.map/);
@@ -106,6 +107,8 @@ expectStayCode("ARRIVAL_NOT_FUTURE", () => parseStayDates(shiftDays(-1), shiftDa
 expectStayCode("DEPARTURE_NOT_AFTER_ARRIVAL", () => parseStayDates(shiftDays(3), shiftDays(3)));
 expectStayCode("DEPARTURE_NOT_AFTER_ARRIVAL", () => parseStayDates(shiftDays(4), shiftDays(3)));
 expectStayCode("DATES_TOO_FAR", () => parseStayDates(shiftDays(740), shiftDays(742)));
+expectStayCode("STAY_TOO_LONG", () => parseStayDates(shiftDays(3), shiftDays(18)));
+assert.equal(isoDay(parseStayDates(shiftDays(3), shiftDays(17)).endDate), shiftDays(17), "14 nights is allowed");
 expectStayCode("INVALID_DATES", () => parseStayDates("next week", shiftDays(3)));
 const allowed = parseStayDates(shiftDays(1), shiftDays(3));
 assert.equal(isoDay(allowed.startDate), shiftDays(1), "tomorrow arrival is the earliest allowed");

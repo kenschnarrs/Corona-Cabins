@@ -3,6 +3,10 @@ import type { PrismaClient } from "@prisma/client";
 export const CLEANING_BUFFER_HOURS = 8;
 export const CHECK_IN_HOUR = 13;
 export const CHECK_OUT_HOUR = 12;
+/** Anti-abuse: longest single stay a guest can request (two weeks). */
+export const MAX_STAY_NIGHTS = 14;
+/** Anti-abuse: pending requests one guest may have open at the same time. */
+export const MAX_PENDING_REQUESTS_PER_GUEST = 1;
 
 /** Stored statuses that hold a cabin's dates (ACTIVE is time-derived, kept for safety). */
 export const BLOCKING_STATUSES: StoredBookingStatus[] = ["PENDING", "SCHEDULED", "ACTIVE"];
@@ -23,7 +27,8 @@ export type StayDateErrorCode =
   | "INVALID_DATES"
   | "DEPARTURE_NOT_AFTER_ARRIVAL"
   | "ARRIVAL_NOT_FUTURE"
-  | "DATES_TOO_FAR";
+  | "DATES_TOO_FAR"
+  | "STAY_TOO_LONG";
 
 export class StayDateError extends Error {
   constructor(public code: StayDateErrorCode, message: string) {
@@ -41,6 +46,8 @@ export function parseStayDates(start: unknown, end: unknown) {
   if (!Number.isFinite(startDate.getTime()) || !Number.isFinite(endDate.getTime()) || endDate <= startDate) {
     throw new StayDateError("DEPARTURE_NOT_AFTER_ARRIVAL", "Departure must be after arrival.");
   }
+  const nights = Math.round((Date.parse(`${end}T00:00:00.000Z`) - Date.parse(`${start}T00:00:00.000Z`)) / 86400000);
+  if (nights > MAX_STAY_NIGHTS) throw new StayDateError("STAY_TOO_LONG", `Stays are limited to ${MAX_STAY_NIGHTS} nights.`);
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
   const arrivalDay = new Date(startDate);

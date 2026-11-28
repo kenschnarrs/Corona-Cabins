@@ -1,3 +1,4 @@
+import { MAX_STAY_NIGHTS } from "../lib/booking";
 import React, { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "../lib/i18n";
 import { addDays, bookedDays, nextSelection, type CabinBlockedRanges } from "../lib/availability";
@@ -48,6 +49,11 @@ export default function AvailabilityCalendar({ cabinIds, selectedIds, startDate,
 
   function pick(day: string) {
     const next = nextSelection(startDate, endDate, day, booked);
+    if (next.end && addDays(next.start, MAX_STAY_NIGHTS) < next.end) {
+      setNotice(a.rangeTooLong);
+      onChange(day, "");
+      return;
+    }
     setNotice(next.blockedRange ? a.rangeBlocked : "");
     onChange(next.start, next.end);
   }

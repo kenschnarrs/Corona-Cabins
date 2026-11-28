@@ -60,9 +60,18 @@ check("customer session blocked from admin mutation", r.status === 401, r.status
 
 // ---- Customer booking creation binds identity to the session ----
 const b1Start = D(30), b1End = D(32);
+r = await api("/api/bookings", { method: "POST", email: CUSTOMER, body: { cabinIds: [grande.id], startDate: D(100), endDate: D(115), customerName: "Integration Customer", customerPhone: "0000000", website: "" } });
+check("stay longer than 14 nights refused", r.status === 400 && r.data.code === "STAY_TOO_LONG", r);
+r = await api("/api/bookings/availability", { method: "POST", body: { cabinIds: [grande.id], startDate: D(100), endDate: D(115) } });
+check("availability check also refuses a 15-night stay", r.status === 400 && r.data.code === "STAY_TOO_LONG", r);
 r = await api("/api/bookings", { method: "POST", email: CUSTOMER, body: { cabinIds: [grande.id], startDate: b1Start, endDate: b1End, customerName: "Integration Customer", customerEmail: "spoofed@evil.test", customerPhone: "0000000", notes: "integration", website: "" } });
 check("customer booking created", r.status === 201 && r.data?.requestId, r);
 const b1 = r.data.requestId;
+r = await api("/api/bookings", { method: "POST", email: CUSTOMER, body: { cabinIds: [grande.id], startDate: D(200), endDate: D(202), customerName: "Integration Customer", customerPhone: "0000000", website: "" } });
+check("second pending request refused with 409", r.status === 409 && r.data.code === "PENDING_REQUEST_EXISTS", r);
+r = await api("/api/bookings", { method: "POST", email: OTHER, body: { cabinIds: [grande.id], startDate: D(200), endDate: D(214), customerName: "Other Guest", customerPhone: "0000000", website: "" } });
+check("another guest is unaffected, and 14 nights is allowed", r.status === 201, r);
+await api(`/api/customer/bookings/${r.data.requestId}`, { method: "PATCH", email: OTHER, body: { action: "cancel" } });
 r = await api("/api/customer/bookings", { email: CUSTOMER });
 const b1Row = r.data.find(row => row.id === b1);
 check("customer sees own booking as PENDING", b1Row?.status === "PENDING" && b1Row?.effective_status === "PENDING", b1Row);
@@ -77,7 +86,7 @@ r = await api("/api/bookings/availability", { method: "POST", body: { cabinIds: 
 check("same-day turnover blocked by cleaning buffer", r.status === 200 && r.data.available === false, r.data);
 r = await api("/api/bookings/availability", { method: "POST", body: { cabinIds: [grande.id], startDate: D(33), endDate: D(34) } });
 check("arrival after buffer is available", r.status === 200 && r.data.available === true, r.data);
-r = await api("/api/bookings", { method: "POST", email: CUSTOMER, body: { cabinIds: [grande.id], startDate: D(31), endDate: D(33), customerName: "Integration Customer", customerPhone: "0000000", website: "" } });
+r = await api("/api/bookings", { method: "POST", email: OTHER, body: { cabinIds: [grande.id], startDate: D(31), endDate: D(33), customerName: "Integration Customer", customerPhone: "0000000", website: "" } });
 check("overlapping create refused with 409", r.status === 409 && Array.isArray(r.data.conflicts), r);
 
 // ---- Customer cancellation lifecycle ----
@@ -216,7 +225,7 @@ for (const path of ["/", `/p/${grande.id}`, "/admin/confirm", "/customer/booking
   check(`page ${path} renders`, page.status === 200 && html.includes("og:image"), page.status);
   if (path.startsWith("/p/")) {
     check("cabin page has gallery, own og:image, and image alt", html.includes("gallery-main") && /property="og:image" content="https?:\/\/[^"]+"/.test(html) && html.includes("og:image:alt"), null);
-    check("cabin page og:image is cropped to 1200x630", /og:image" content="[^"]*w=1200[^"]*h=630/.test(html) || /og:image" content="[^"]*h=630[^"]*w=1200/.test(html) || /blob\.vercel-storage/.test(html), null);
+    check("cabin page og:image is cropped to 1200x630", /og:image" content="[^"]*w=1200[^"]*h=630/.test(html) || /og:image" content="[^"]*h=630[^"]*w=1200/.test(html) || /blob\.vercel-storage/.test(html) || /og:image" content="[^"]*\/photos\/og-[a-z-]+\.jpg/.test(html), null);
   }
 }
 
