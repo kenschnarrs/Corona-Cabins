@@ -86,7 +86,7 @@ r = await api("/api/bookings/availability", { method: "POST", body: { cabinIds: 
 check("same-day turnover blocked by cleaning buffer", r.status === 200 && r.data.available === false, r.data);
 r = await api("/api/bookings/availability", { method: "POST", body: { cabinIds: [grande.id], startDate: D(33), endDate: D(34) } });
 check("arrival after buffer is available", r.status === 200 && r.data.available === true, r.data);
-r = await api("/api/bookings", { method: "POST", email: CUSTOMER, body: { cabinIds: [grande.id], startDate: D(31), endDate: D(33), customerName: "Integration Customer", customerPhone: "0000000", website: "" } });
+r = await api("/api/bookings", { method: "POST", email: OTHER, body: { cabinIds: [grande.id], startDate: D(31), endDate: D(33), customerName: "Integration Customer", customerPhone: "0000000", website: "" } });
 check("overlapping create refused with 409", r.status === 409 && Array.isArray(r.data.conflicts), r);
 
 // ---- Customer cancellation lifecycle ----
