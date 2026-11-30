@@ -260,7 +260,15 @@
       "photosUpdated": "Photos updated.",
       "updateFailed": "Update failed.",
       "requestFailed": "Request failed.",
-      "noPhotos": "No real photos yet. Public pages continue to show a labeled temporary photo."
+      "noPhotos": "No real photos yet. Public pages continue to show a labeled temporary photo.",
+      "priceHeading": "Price per night",
+      "priceIntro": "Nightly price in pesos. It updates the public site and new booking totals right away. Existing requests are not changed.",
+      "priceLabel": "Price per night (MXN)",
+      "savePrice": "Save price",
+      "priceSaved": "Price saved.",
+      "liveHeading": "Photos live on the site now",
+      "liveIntro": "These built-in photos show on the public page until you upload your own. Once a cabin has 3 or more uploaded photos, they replace these.",
+      "liveTemporary": "Temporary"
     },
     "richText": {
       "bold": "Bold",
@@ -298,7 +306,8 @@
       "CALENDAR_SCOPE_MISSING": "Google did not grant calendar access. Reconnect and keep the calendar permission checked.",
       "CONFIRM_LINK_INVALID": "This approval link is not valid. Use the booking requests dashboard.",
       "CONFIRM_LINK_EXPIRED": "This approval link has expired. Use the booking requests dashboard.",
-      "BOOKING_NOT_PENDING": "This request is no longer pending, so it cannot be approved from email. Open the dashboard."
+      "BOOKING_NOT_PENDING": "This request is no longer pending, so it cannot be approved from email. Open the dashboard.",
+      "PRICE_INVALID": "Enter a whole-number price between 1 and 1,000,000."
     },
     "confirmEmail": {
       "seoTitle": "Approve request | Cabañas Corona",

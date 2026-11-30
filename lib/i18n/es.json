@@ -260,7 +260,15 @@
       "photosUpdated": "Fotos actualizadas.",
       "updateFailed": "La actualización falló.",
       "requestFailed": "La solicitud falló.",
-      "noPhotos": "Aún no hay fotos reales. Las páginas públicas siguen mostrando una foto temporal etiquetada."
+      "noPhotos": "Aún no hay fotos reales. Las páginas públicas siguen mostrando una foto temporal etiquetada.",
+      "priceHeading": "Precio por noche",
+      "priceIntro": "Precio por noche en pesos. Se actualiza de inmediato en el sitio público y en los totales de nuevas reservas. Las solicitudes existentes no cambian.",
+      "priceLabel": "Precio por noche (MXN)",
+      "savePrice": "Guardar precio",
+      "priceSaved": "Precio guardado.",
+      "liveHeading": "Fotos que se muestran ahora en el sitio",
+      "liveIntro": "Estas fotos incluidas se muestran en la página pública hasta que subas las tuyas. Cuando una cabaña tenga 3 o más fotos subidas, ellas las reemplazan.",
+      "liveTemporary": "Temporal"
     },
     "richText": {
       "bold": "Negrita",
@@ -298,7 +306,8 @@
       "CALENDAR_SCOPE_MISSING": "Google no concedió acceso al calendario. Vuelve a conectar y deja marcado el permiso del calendario.",
       "CONFIRM_LINK_INVALID": "Este enlace de aprobación no es válido. Usa el panel de solicitudes.",
       "CONFIRM_LINK_EXPIRED": "Este enlace de aprobación venció. Usa el panel de solicitudes.",
-      "BOOKING_NOT_PENDING": "Esta solicitud ya no está pendiente, así que no se puede aprobar desde el correo. Abre el panel."
+      "BOOKING_NOT_PENDING": "Esta solicitud ya no está pendiente, así que no se puede aprobar desde el correo. Abre el panel.",
+      "PRICE_INVALID": "Ingresa un precio entero entre 1 y 1,000,000."
     },
     "confirmEmail": {
       "seoTitle": "Aprobar solicitud | Cabañas Corona",
